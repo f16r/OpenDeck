@@ -13,7 +13,7 @@
 	import { t } from "$lib/i18n";
 	import { copiedItem, inspectedInstance, inspectedParentAction, isParent, openContextMenu } from "$lib/propertyInspector";
 	import { CanvasLock, renderImage } from "$lib/rendererHelper";
-	import { settings } from "$lib/settings";
+	import { getRotation, settings } from "$lib/settings";
 
 	import { invoke } from "@tauri-apps/api/core";
 	import { listen } from "@tauri-apps/api/event";
@@ -155,6 +155,9 @@
 		timeouts.push(setTimeout(() => (showOk = false), 1.5e3));
 	});
 
+	let rotation: number;
+	$: rotation = getRotation($settings, context?.device);
+
 	let canvas: HTMLCanvasElement;
 	let lock = new CanvasLock();
 	export let size = 144;
@@ -176,8 +179,7 @@
 			const unlock = await lock.lock();
 			try {
 				let fallback = sl.action.states[sl.current_state]?.image ?? sl.action.icon;
-				if (state && canvas)
-					await renderImage(canvas, context, state, fallback, showOk, showAlert, true, active, pressed, $settings?.rotation, $settings?.press_effect);
+				if (state && canvas) await renderImage(canvas, context, state, fallback, showOk, showAlert, true, active, pressed, rotation, $settings?.press_effect);
 			} finally {
 				unlock();
 			}
@@ -188,7 +190,7 @@
 		canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
 		slot = slot;
 	}
-	$: if ($settings?.rotation != undefined) {
+	$: if (rotation != undefined) {
 		clearAndRedraw();
 	}
 

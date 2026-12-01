@@ -3,6 +3,7 @@ mod simplified_profile;
 
 use crate::shared::is_flatpak;
 
+use std::collections::HashMap;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -133,7 +134,10 @@ pub struct Settings {
 	pub brightness: u8,
 	pub sleep_timeout_minutes: u16,
 	pub sleep_when_computer_locked: bool,
+	/// The image rotation of devices without their own in `device_rotations`.
 	pub rotation: u16,
+	/// Image rotations by device ID.
+	pub device_rotations: HashMap<String, u16>,
 	pub press_effect: String,
 	pub background: bool,
 	pub autolaunch: bool,
@@ -153,6 +157,7 @@ impl Default for Settings {
 			sleep_timeout_minutes: 0,
 			sleep_when_computer_locked: false,
 			rotation: 0,
+			device_rotations: HashMap::new(),
 			press_effect: "shrink".to_owned(),
 			background: !is_flatpak(),
 			autolaunch: false,

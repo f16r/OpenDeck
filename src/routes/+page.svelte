@@ -49,7 +49,7 @@
 
 			<div class="flex flex-row items-center space-x-2" class:mr-4={Object.keys(devices).length > 0}>
 				<PluginManager />
-				<SettingsView />
+				<SettingsView {devices} />
 			</div>
 		</nav>
 

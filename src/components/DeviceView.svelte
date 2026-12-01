@@ -9,7 +9,7 @@
 
 	import { t } from "$lib/i18n";
 	import { inspectedInstance, inspectedParentAction } from "$lib/propertyInspector";
-	import { settings } from "$lib/settings";
+	import { getRotation, settings } from "$lib/settings";
 
 	import { invoke } from "@tauri-apps/api/core";
 
@@ -84,7 +84,7 @@
 
 	// The keypad is shown as it physically appears on a device mounted rotated (Settings → Rotation), so that every key
 	// is shown where it is on the device: rotating the images by 90° or 270° turns the keypad the other way.
-	$: rotation = ((($settings?.rotation ?? 0) % 360) + 360) % 360;
+	$: rotation = getRotation($settings, device.id);
 	$: rows = rotation == 90 || rotation == 270 ? device.columns : device.rows;
 	$: columns = rotation == 90 || rotation == 270 ? device.rows : device.columns;
 

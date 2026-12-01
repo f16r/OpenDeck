@@ -1,4 +1,6 @@
 <script lang="ts">
+	import type { DeviceInfo } from "$lib/DeviceInfo";
+
 	import ClockClockwise from "phosphor-svelte/lib/ClockClockwise";
 	import ClockCounterClockwise from "phosphor-svelte/lib/ClockCounterClockwise";
 	import Gear from "phosphor-svelte/lib/Gear";
@@ -9,12 +11,14 @@
 	import Tooltip from "./Tooltip.svelte";
 
 	import { t } from "$lib/i18n";
-	import { settings } from "$lib/settings";
+	import { getRotation, settings } from "$lib/settings";
 	import { PRODUCT_NAME } from "$lib/singletons";
 
 	import { invoke } from "@tauri-apps/api/core";
 	import { listen } from "@tauri-apps/api/event";
 	import { message } from "@tauri-apps/plugin-dialog";
+
+	export let devices: { [id: string]: DeviceInfo } = {};
 
 	let showPopup: boolean;
 	let buildInfo: string;
@@ -36,6 +40,10 @@
 		}
 		$settings.brightness = Math.max(0, Math.min(100, value));
 	});
+
+	function setRotation(device: string, rotation: number) {
+		if ($settings) $settings.device_rotations[device] = rotation;
+	}
 
 	async function backupConfig() {
 		await message($t("settings.backup_config.prompt"), { title: $t("settings.backup_config.title"), buttons: { ok: $t("dialog.ok") } });
@@ -115,10 +123,27 @@
 			<Tooltip>{$t("settings.sleep_when_computer_locked.tooltip")}</Tooltip>
 		</div>
 
-		<div class="flex flex-row items-center m-2 space-x-2">
-			<label for="settings-rotation" class="text-neutral-400">{$t("settings.rotation")}</label>
-			<input type="range" min="0" max="270" step="90" bind:value={$settings.rotation} id="settings-rotation" />
-		</div>
+		{#if Object.keys(devices).length > 0}
+			<div class="flex flex-row items-start m-2 space-x-2" role="group" aria-labelledby="settings-rotation">
+				<span id="settings-rotation" class="text-neutral-400">{$t("settings.rotation")}</span>
+				<div class="flex flex-col space-y-1">
+					{#each Object.entries(devices).sort() as [id, device] (id)}
+						<div class="flex flex-row items-center space-x-2">
+							<input
+								type="range"
+								min="0"
+								max="270"
+								step="90"
+								value={getRotation($settings, id)}
+								on:input={(event) => setRotation(id, event.currentTarget.valueAsNumber)}
+								id="settings-rotation-{id}"
+							/>
+							<label for="settings-rotation-{id}" class="text-neutral-400">{device.name} ({getRotation($settings, id)}°)</label>
+						</div>
+					{/each}
+				</div>
+			</div>
+		{/if}
 
 		<div class="flex flex-row items-center m-2 space-x-2">
 			<label for="settings-press_effect" class="text-neutral-400">{$t("settings.press_effect")}</label>
