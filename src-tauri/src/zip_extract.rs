@@ -61,7 +61,7 @@ pub fn dir_name_with_suffix<S: Read + Seek>(source: S, suffix: &str) -> Result<S
 	Err(ZipExtractError::Zip(zip::result::ZipError::FileNotFound))
 }
 
-pub fn extract<S: Read + Seek>(source: S, target_dir: &Path) -> Result<(), ZipExtractError> {
+pub fn extract<S: Read + Seek>(source: S, target_dir: &Path, directory: Option<&str>) -> Result<(), ZipExtractError> {
 	if !target_dir.exists() {
 		fs::create_dir(target_dir)?;
 	}
@@ -71,7 +71,7 @@ pub fn extract<S: Read + Seek>(source: S, target_dir: &Path) -> Result<(), ZipEx
 	if archive.len() == 1 {
 		let file = archive.by_index(0)?;
 		if file.is_file() {
-			return extract(Cursor::new(BufReader::new(file).bytes().flatten().collect::<Vec<u8>>()), target_dir);
+			return extract(Cursor::new(BufReader::new(file).bytes().flatten().collect::<Vec<u8>>()), target_dir, directory);
 		}
 	}
 
@@ -81,6 +81,11 @@ pub fn extract<S: Read + Seek>(source: S, target_dir: &Path) -> Result<(), ZipEx
 		let relative_path = file.mangled_name();
 
 		if relative_path.to_string_lossy().is_empty() {
+			continue;
+		}
+		if let Some(directory) = directory
+			&& relative_path.components().next().is_none_or(|component| component.as_os_str() != directory)
+		{
 			continue;
 		}
 

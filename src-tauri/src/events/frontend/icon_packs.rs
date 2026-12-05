@@ -141,7 +141,7 @@ pub async fn install_icon_pack(path: String) -> Result<String, Error> {
 	let temp = config_dir().join("temp").join("icon_pack");
 	let _ = std::fs::remove_dir_all(&temp);
 	std::fs::create_dir_all(&temp).map_err(anyhow::Error::from)?;
-	crate::zip_extract::extract(std::io::Cursor::new(bytes), &temp).map_err(|e| Error::new(format!("Failed to unzip {path}: {e}")))?;
+	crate::zip_extract::extract(std::io::Cursor::new(bytes), &temp, Some(&id)).map_err(|e| Error::new(format!("Failed to unzip {path}: {e}")))?;
 	let extracted = temp.join(&id);
 	if let Err(error) = read_pack(&extracted) {
 		let _ = std::fs::remove_dir_all(&temp);
